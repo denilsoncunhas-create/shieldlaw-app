@@ -1,0 +1,16 @@
+{
+  "name": "ShieldLaw — Proteção Digital",
+  "short_name": "ShieldLaw",
+  "description": "Plataforma jurídico-tecnológica de proteção digital para celebridades e figuras públicas",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060E1E",
+  "theme_color": "#0B1F4B",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["legal", "security", "productivity"],
+  "lang": "pt-BR"
+}

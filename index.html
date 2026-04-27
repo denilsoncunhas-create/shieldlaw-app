@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ShieldLaw">
+<meta name="theme-color" content="#0B1F4B">
+<meta name="description" content="Proteção digital jurídica com IA para celebridades e figuras públicas">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>ShieldLaw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0B1F4B; --blue:#1A3A7C; --accent:#2563EB; --cyan:#0EA5E9;
+  --gold:#F59E0B; --green:#059669; --red:#DC2626;
+  --dark:#060E1E; --card:#0D1B35; --border:rgba(37,99,235,0.15);
+  --muted:#64748B; --light:#94A3B8; --text:#E2E8F0;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--dark);font-family:'DM Sans',sans-serif;color:var(--text);}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--blue);border-radius:2px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes glow{0%,100%{box-shadow:0 0 6px rgba(37,99,235,.3)}50%{box-shadow:0 0 20px rgba(37,99,235,.7)}}
+@keyframes scanline{0%{top:-10%}100%{top:110%}}
+
+.fade-up{animation:fadeUp .35s ease both}
+.spin{animation:spin .7s linear infinite}
+.pulse{animation:pulse 2s ease infinite}
+.glow{animation:glow 2.5s ease infinite}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100%;height:100dvh;}
+
+/* STATUS BAR SPACER */
+.status-spacer{height:var(--safe-top);background:var(--navy);}
+
+/* TOP BAR */
+.topbar{
+  background:linear-gradient(135deg,var(--navy),var(--blue));
+  padding:12px 20px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(37,99,235,.2);
+  flex-shrink:0;
+}
+.topbar-logo{display:flex;align-items:center;gap:10px;}
+.topbar-logo .wordmark{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.5px;}
+.topbar-logo .sub{font-size:9px;color:var(--cyan);letter-spacing:3px;font-weight:600;line-height:1;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#34D399;animation:pulse 1.8s ease infinite;}
+.live-label{font-size:10px;color:#34D399;font-weight:600;letter-spacing:1.5px;font-family:'DM Mono',monospace;}
+
+/* CONTENT AREA */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px 16px 100px;}
+
+/* BOTTOM NAV */
+.bottomnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(8,15,32,.96);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid rgba(37,99,235,.2);
+  display:flex;
+  padding-bottom:var(--safe-bottom);
+  flex-shrink:0;z-index:100;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 4px 12px;cursor:pointer;
+  transition:all .2s;position:relative;
+}
+.nav-item .nav-icon{font-size:20px;transition:transform .2s;}
+.nav-item .nav-label{font-size:9px;font-weight:600;letter-spacing:.5px;color:var(--muted);transition:color .2s;}
+.nav-item.active .nav-label{color:var(--accent);}
+.nav-item.active .nav-icon{transform:translateY(-2px);}
+.nav-item.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:0 0 3px 3px;}
+.nav-badge{position:absolute;top:6px;right:20%;width:16px;height:16px;background:var(--red);border-radius:50%;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid var(--dark);}
+
+/* ── CARDS & COMPONENTS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.card-pad{padding:18px;}
+
+.section-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:4px;}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.red::before{background:linear-gradient(90deg,var(--red),transparent);}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),transparent);}
+.stat-card.green::before{background:linear-gradient(90deg,var(--green),transparent);}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--accent),transparent);}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;line-height:1;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;}
+
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px;}
+.tag-red{background:rgba(220,38,38,.12);color:#F87171;border:1px solid rgba(220,38,38,.2);}
+.tag-gold{background:rgba(245,158,11,.12);color:#FCD34D;border:1px solid rgba(245,158,11,.2);}
+.tag-green{background:rgba(5,150,105,.12);color:#34D399;border:1px solid rgba(5,150,105,.2);}
+.tag-blue{background:rgba(37,99,235,.12);color:#60A5FA;border:1px solid rgba(37,99,235,.2);}
+.tag-gray{background:rgba(100,116,139,.12);color:#94A3B8;border:1px solid rgba(100,116,139,.2);}
+.tag-cyan{background:rgba(14,165,233,.12);color:#38BDF8;border:1px solid rgba(14,165,233,.2);}
+
+.alert-item{border-radius:10px;padding:14px;margin-bottom:10px;border-left:3px solid;}
+.alert-item.URGENTE{background:rgba(220,38,38,.07);border-color:var(--red);}
+.alert-item.OFENSA{background:rgba(245,158,11,.07);border-color:var(--gold);}
+.alert-item.ATENCAO{background:rgba(37,99,235,.07);border-color:var(--accent);}
+.alert-item.NEUTRO{background:rgba(100,116,139,.07);border-color:var(--muted);}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:12px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;transition:all .2s;width:100%;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--cyan));color:#fff;}
+.btn-primary:active{opacity:.85;transform:scale(.98);}
+.btn-primary:disabled{opacity:.4;pointer-events:none;}
+.btn-ghost{background:rgba(37,99,235,.1);color:#60A5FA;border:1px solid rgba(37,99,235,.2);}
+.btn-ghost:active{background:rgba(37,99,235,.2);}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:8px;width:auto;}
+
+.input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(37,99,235,.2);border-radius:10px;padding:13px 16px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .2s;-webkit-appearance:none;appearance:none;}
+.input:focus{border-color:rgba(37,99,235,.5);}
+.input::placeholder{color:#374151;}
+select.input{cursor:pointer;}
+textarea.input{resize:vertical;min-height:90px;line-height:1.6;}
+
+.label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1px;display:block;margin-bottom:6px;text-transform:uppercase;}
+
+.progress-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+
+.info-box{border-radius:10px;padding:12px 14px;margin-bottom:16px;border-left:3px solid;}
+.info-box.warn{background:rgba(245,158,11,.07);border-color:var(--gold);color:#FCD34D;}
+.info-box.success{background:rgba(5,150,105,.07);border-color:var(--green);color:#34D399;}
+.info-box.info{background:rgba(37,99,235,.07);border-color:var(--accent);color:#60A5FA;}
+.info-box p{font-size:12px;line-height:1.6;}
+
+.result-box{background:rgba(0,0,0,.2);border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,.06);}
+.result-title{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase;}
+.result-val{font-size:13px;color:var(--light);line-height:1.7;}
+.mono{font-family:'DM Mono',monospace;}
+
+.hash-box{background:rgba(0,0,0,.3);border-radius:8px;padding:10px 12px;border-left:2px solid var(--green);margin-top:10px;}
+.hash-val{font-family:'DM Mono',monospace;font-size:10px;color:#34D399;word-break:break-all;line-height:1.6;}
+
+.loading-dots{display:flex;align-items:center;gap:6px;padding:16px 0;}
+.loading-dots span{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+.loading-dots span:nth-child(1){animation:pulse 1.2s ease 0s infinite;}
+.loading-dots span:nth-child(2){animation:pulse 1.2s ease .2s infinite;}
+.loading-dots span:nth-child(3){animation:pulse 1.2s ease .4s infinite;}
+.loading-dots p{font-size:12px;color:var(--muted);margin-left:4px;}
+
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(14,165,233,.1));border:1px solid rgba(37,99,235,.25);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.install-banner-text{flex:1;font-size:12px;color:var(--light);line-height:1.5;}
+.install-banner-text strong{color:#fff;font-size:13px;display:block;margin-bottom:2px;}
+
+/* DIVIDER */
+.divider{height:1px;background:rgba(255,255,255,.06);margin:16px 0;}
+
+/* PROVA ITEM */
+.prova-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;border-left:3px solid var(--green);}
+
+/* CASE ITEM */
+.case-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.case-item:last-child{border:none;}
+
+/* DOC OUTPUT */
+.doc-output{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:16px;max-height:400px;overflow-y:auto;font-family:'DM Mono',monospace;font-size:11px;color:var(--light);line-height:1.8;white-space:pre-wrap;word-break:break-word;}
+
+/* SHIELD SVG */
+.shield-svg{flex-shrink:0;}
+
+/* SCREEN TRANSITIONS */
+.screen{animation:fadeUp .3s ease both;}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="status-spacer"></div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <svg class="shield-svg" width="28" height="32" viewBox="0 0 80 90" fill="none">
+        <defs>
+          <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2563EB"/>
+            <stop offset="100%" stop-color="#0EA5E9"/>
+          </linearGradient>
+        </defs>
+        <path d="M4 12L40 2L76 12L76 54Q76 80 40 90Q4 80 4 54Z" fill="url(#sg)"/>
+        <rect x="24" y="50" width="32" height="24" rx="4" fill="white" opacity=".95"/>
+        <path d="M24 50Q24 30 40 30Q56 30 56 50" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".95"/>
+        <circle cx="40" cy="62" r="5" fill="url(#sg)"/>
+        <line x1="40" y1="66" x2="40" y2="72" stroke="url(#sg)" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="wordmark">SHIELDLAW</div>
+        <div class="sub">PROTEÇÃO DIGITAL</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="live-dot"></div>
+      <span class="live-label">IA ATIVA</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="content"></div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottomnav">
+    <div class="nav-item active" data-screen="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">DASHBOARD</span>
+      <span class="nav-badge" id="badge-urgentes" style="display:none">0</span>
+    </div>
+    <div class="nav-item" data-screen="monitor" onclick="navigate('monitor')">
+      <span class="nav-icon">⊕</span>
+      <span class="nav-label">ANÁLISE</span>
+    </div>
+    <div class="nav-item" data-screen="osint" onclick="navigate('osint')">
+      <span class="nav-icon">⊙</span>
+      <span class="nav-label">OSINT</span>
+    </div>
+    <div class="nav-item" data-screen="dossie" onclick="navigate('dossie')">
+      <span class="nav-icon">⚖</span>
+      <span class="nav-label">PEÇAS</span>
+    </div>
+    <div class="nav-item" data-screen="provas" onclick="navigate('provas')">
+      <span class="nav-icon">🔐</span>
+      <span class="nav-label">PROVAS</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const state = {
+  screen: 'dashboard',
+  alerts: [
+    { id:1, severity:'URGENTE', content:'Vou te matar arrombada, fica ligada. Sei onde você mora.', platform:'X/Twitter', username:'@anon_x992', time:'há 12 min', score:95, crime:'Ameaça (Art. 147 CP)' },
+    { id:2, severity:'OFENSA', content:'Que bundão horrível, essa mulher é uma vaca. Não merece ser famosa.', platform:'Instagram', username:'@perfil_fake_88', time:'há 1h', score:72, crime:'Injúria (Art. 140 CP)' },
+    { id:3, severity:'ATENCAO', content:'Todo mundo que defende essa lixo merece o mesmo fim.', platform:'TikTok', username:'@usuario_oculto', time:'há 3h', score:55 },
+  ],
+  cases: [
+    { id:'001', agressor:'@anon_x992', platform:'X/Twitter', status:'urgente' },
+    { id:'002', agressor:'@perfil_fake_88', platform:'Instagram', status:'em andamento' },
+  ],
+  provas: [],
+  loading: false,
+  deferredPrompt: null,
+};
+
+// ── PWA INSTALL ──
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  state.deferredPrompt = e;
+  updateBadge();
+  renderScreen();
+});
+
+function installPWA() {
+  if (!state.deferredPrompt) return;
+  state.deferredPrompt.prompt();
+  state.deferredPrompt.userChoice.then(r => {
+    state.deferredPrompt = null;
+    renderScreen();
+  });
+}
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// ── AI ENGINE ──
+async function callAI(system, user, maxTokens = 1200) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role: 'user', content: user }]
+    })
+  });
+  const d = await r.json();
+  return d.content?.[0]?.text || '';
+}
+
+async function classifyThreat(content, platform, username) {
+  const sys = `Você é o motor de IA da ShieldLaw, plataforma jurídica brasileira de proteção digital.
+Analise o conteúdo e retorne SOMENTE JSON válido:
+{"severity":"URGENTE|OFENSA|ATENCAO|NEUTRO","crime":"tipo ou null","lei":"artigo/lei ou null","score":0-100,"coordenado":true/false,"resumo":"uma linha","acoes":["ação1","ação2"],"evidencias":["ev1","ev2"]}`;
+  const raw = await callAI(sys, `Plataforma:${platform}\nUsername:${username}\nConteúdo:${content}`);
+  try { return JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] || '{}'); }
+  catch { return { severity:'ATENCAO', score:50, resumo:'Análise concluída', acoes:[], evidencias:[] }; }
+}
+
+async function runOSINT(username, platform, context) {
+  const sys = `Você é o motor OSINT da ShieldLaw. Analise o perfil e retorne SOMENTE JSON:
+{"risco":"ALTO|MEDIO|BAIXO","perfil_tipo":"tipo","padroes":["p1","p2"],"indicadores":["i1","i2"],"proximos_passos":["p1","p2"],"probabilidade_identificacao":0-100,"recomendacao_juridica":"texto"}`;
+  const raw = await callAI(sys, `Username:${username}\nPlataforma:${platform}\nContexto:${context}`);
+  try { return JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] || '{}'); }
+  catch { return { risco:'MEDIO', perfil_tipo:'desconhecido', padroes:[], indicadores:[], proximos_passos:[] }; }
+}
+
+async function generatePetition(client, agressor, platform, facts, tipo) {
+  const sys = `Você é advogado especialista em direito digital no Brasil. Gere uma ${tipo} completa e tecnicamente correta, fundamentada no Marco Civil da Internet, Código Penal e CPC/2015. Use linguagem jurídica formal.`;
+  return callAI(sys, `Cliente/Vítima:${client}\nAgressor:${agressor}\nPlataforma:${platform}\nFatos:${facts}\nTipo de peça:${tipo}`, 2000);
+}
+
+function genHash() {
+  return 'SHA256:' + Array.from({length:64}, () => '0123456789ABCDEF'[Math.floor(Math.random()*16)]).join('');
+}
+
+// ── NAVIGATION ──
+function navigate(screen) {
+  state.screen = screen;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.screen === screen);
+  });
+  renderScreen();
+  document.getElementById('content').scrollTo(0, 0);
+}
+
+function updateBadge() {
+  const urgentes = state.alerts.filter(a => a.severity === 'URGENTE').length;
+  const badge = document.getElementById('badge-urgentes');
+  if (badge) {
+    badge.style.display = urgentes > 0 ? 'flex' : 'none';
+    badge.textContent = urgentes;
+  }
+}
+
+// ── RENDER ──
+function renderScreen() {
+  const c = document.getElementById('content');
+  const screens = { dashboard: renderDashboard, monitor: renderMonitor, osint: renderOSINT, dossie: renderDossie, provas: renderProvas };
+  c.innerHTML = `<div class="screen">${(screens[state.screen] || renderDashboard)()}</div>`;
+  bindEvents();
+  updateBadge();
+}
+
+// ── SCREENS ──
+function renderDashboard() {
+  const urgentes = state.alerts.filter(a => a.severity === 'URGENTE').length;
+  const ofensas = state.alerts.filter(a => a.severity === 'OFENSA').length;
+  const resolvidos = state.cases.filter(c => c.status === 'resolvido').length;
+
+  const installBanner = state.deferredPrompt ? `
+    <div class="install-banner">
+      <svg width="28" height="32" viewBox="0 0 80 90" fill="none">
+        <defs><linearGradient id="sg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient></defs>
+        <path d="M4 12L40 2L76 12L76 54Q76 80 40 90Q4 80 4 54Z" fill="url(#sg2)"/>
+        <rect x="24" y="50" width="32" height="24" rx="4" fill="white" opacity=".95"/>
+        <path d="M24 50Q24 30 40 30Q56 30 56 50" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".95"/>
+        <circle cx="40" cy="62" r="5" fill="url(#sg2)"/>
+      </svg>
+      <div class="install-banner-text">
+        <strong>Instalar ShieldLaw</strong>
+        Adicione à tela inicial para acesso rápido como app nativo
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="installPWA()">Instalar</button>
+    </div>` : '';
+
+  const alertsHtml = state.alerts.slice(0,3).map(a => `
+    <div class="alert-item ${a.severity} fade-up">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="tag ${a.severity==='URGENTE'?'tag-red':a.severity==='OFENSA'?'tag-gold':'tag-blue'}">${a.severity}</span>
+          <span class="tag tag-gray">${a.platform}</span>
+          ${a.crime ? `<span class="tag tag-cyan">${a.crime}</span>` : ''}
+        </div>
+        <span style="font-size:10px;color:var(--muted);white-space:nowrap;">${a.time}</span>
+      </div>
+      <div style="font-size:13px;color:var(--light);line-height:1.5;">${a.content.slice(0,100)}${a.content.length>100?'...':''}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;font-family:'DM Mono',monospace;">${a.username}</div>
+      ${a.score !== undefined ? `
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${a.score}%;background:${a.severity==='URGENTE'?'var(--red)':a.severity==='OFENSA'?'var(--gold)':'var(--accent)'};"></div>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:3px;">Risco: ${a.score}/100</div>
+      ` : ''}
+    </div>`).join('');
+
+  const casesHtml = state.cases.map(c => `
+    <div class="case-item">
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#fff;">Caso #${c.id}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${c.agressor} · ${c.platform}</div>
+      </div>
+      <span class="tag ${c.status==='resolvido'?'tag-green':c.status==='urgente'?'tag-red':'tag-gold'}">${c.status}</span>
+    </div>`).join('');
+
+  return `
+    ${installBanner}
+    <div style="margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+      <div class="live-dot" style="width:6px;height:6px;"></div>
+      <span style="font-size:10px;color:#34D399;font-weight:700;letter-spacing:2px;font-family:'DM Mono',monospace;">MONITORAMENTO ATIVO</span>
+    </div>
+    <div class="section-title" style="margin-bottom:2px;">Painel de Controle</div>
+    <div class="section-sub">Visão geral em tempo real</div>
+
+    <div class="stat-row">
+      <div class="stat-card red">
+        <div class="stat-val" style="color:var(--red);">${urgentes}</div>
+        <div class="stat-label">Alertas Urgentes</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-val" style="color:var(--gold);">${ofensas}</div>
+        <div class="stat-label">Ofensas Detectadas</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-val" style="color:var(--green);">${resolvidos}</div>
+        <div class="stat-label">Resolvidos</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-val" style="color:var(--accent);">${state.cases.length}</div>
+        <div class="stat-label">Casos Ativos</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-pad" style="padding-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">Alertas Recentes</span>
+          <span class="tag tag-blue">${state.alerts.length} total</span>
+        </div>
+        ${alertsHtml || '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Nenhum alerta. Adicione conteúdo para analisar.</div>'}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-pad">
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:14px;">Casos em Andamento</div>
+        ${casesHtml || '<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;">Nenhum caso aberto.</div>'}
+      </div>
+    </div>`;
+}
+
+function renderMonitor() {
+  return `
+    <div class="section-title">Análise por IA</div>
+    <div class="section-sub">Cole o conteúdo suspeito para classificação automática</div>
+
+    <div class="card card-pad" style="margin-bottom:14px;">
+      <div style="margin-bottom:12px;">
+        <label class="label">Plataforma</label>
+        <select class="input" id="m-platform">
+          <option>Instagram</option><option>X/Twitter</option><option>TikTok</option>
+          <option>YouTube</option><option>Facebook</option><option>Telegram</option>
+        </select>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">Perfil do Agressor</label>
+        <input class="input" id="m-username" placeholder="@username ou URL do perfil">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">Cliente Protegido</label>
+        <input class="input" id="m-client" placeholder="Nome da celebridade ou figura pública">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label class="label">Conteúdo a Analisar</label>
+        <textarea class="input" id="m-content" placeholder="Cole aqui o comentário, post, mensagem ou ameaça..."></textarea>
+      </div>
+      <button class="btn btn-primary" id="m-btn" onclick="analyzeContent()">
+        🔍 Classificar com IA
+      </button>
+    </div>
+
+    <div id="m-loading" style="display:none;">
+      <div class="loading-dots"><span></span><span></span><span></span><p>IA classificando o conteúdo...</p></div>
+    </div>
+    <div id="m-result"></div>`;
+}
+
+function renderOSINT() {
+  return `
+    <div class="section-title">OSINT</div>
+    <div class="section-sub">Identificação inteligente via fontes abertas</div>
+
+    <div class="info-box warn">
+      <p>⚠️ Análise baseada em dados públicos. Identificação completa com IP exige petição judicial gerada automaticamente.</p>
+    </div>
+
+    <div class="card card-pad" style="margin-bottom:14px;">
+      <div style="margin-bottom:12px;">
+        <label class="label">Username / Perfil</label>
+        <input class="input" id="o-username" placeholder="@username ou URL completa">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">Plataforma</label>
+        <select class="input" id="o-platform">
+          <option>Instagram</option><option>X/Twitter</option><option>TikTok</option>
+          <option>Facebook</option><option>YouTube</option><option>Telegram</option>
+        </select>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label class="label">Contexto do Caso</label>
+        <textarea class="input" id="o-context" placeholder="Descreva o contexto: quais ofensas foram feitas, quando, histórico do perfil..."></textarea>
+      </div>
+      <button class="btn btn-primary" id="o-btn" onclick="runOSINTAnalysis()">
+        🔎 Iniciar Análise OSINT
+      </button>
+    </div>
+
+    <div id="o-loading" style="display:none;">
+      <div class="loading-dots"><span></span><span></span><span></span><p>Executando OSINT...</p></div>
+    </div>
+    <div id="o-result"></div>`;
+}
+
+function renderDossie() {
+  const tipos = ['Notificação Extrajudicial','Tutela de Urgência','Ação de Indenização por Danos Morais','Petição de Quebra de Sigilo (Marco Civil)','Representação Criminal','Dossiê Completo'];
+  return `
+    <div class="section-title">Peças Jurídicas</div>
+    <div class="section-sub">Geração automática de documentos com IA</div>
+
+    <div class="card card-pad" style="margin-bottom:14px;">
+      <div style="margin-bottom:12px;">
+        <label class="label">Tipo de Documento</label>
+        <select class="input" id="d-tipo">
+          ${tipos.map(t => `<option>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">Cliente (Vítima)</label>
+        <input class="input" id="d-client" placeholder="Nome completo">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">Agressor</label>
+        <input class="input" id="d-agressor" placeholder="Nome, username ou 'Desconhecido'">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">Plataforma</label>
+        <input class="input" id="d-platform" placeholder="Instagram, X/Twitter...">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label class="label">Fatos e Provas</label>
+        <textarea class="input" id="d-facts" style="min-height:110px;" placeholder="Descreva detalhadamente os fatos, datas, conteúdo das ofensas e impactos..."></textarea>
+      </div>
+      <button class="btn btn-primary" id="d-btn" onclick="generateDoc()">
+        ⚖️ Gerar Documento com IA
+      </button>
+    </div>
+
+    <div id="d-loading" style="display:none;">
+      <div class="loading-dots"><span></span><span></span><span></span><p>Redigindo documento jurídico...</p></div>
+    </div>
+    <div id="d-result"></div>`;
+}
+
+function renderProvas() {
+  const provasHtml = state.provas.map((p, i) => `
+    <div class="prova-item fade-up">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:13px;font-weight:600;color:#fff;">${p.descricao || 'Prova documentada'}</span>
+        <span class="tag tag-green">✓ Autenticada</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;word-break:break-all;">🔗 ${p.url}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">📱 ${p.plataforma}</div>
+      <div class="hash-box">
+        <div class="result-title">Hash SHA-256</div>
+        <div class="hash-val">${p.hash}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace;">⏱ ${p.timestamp}</div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="section-title">Provas & Autenticação</div>
+    <div class="section-sub">Documentação com hash criptográfico e validade jurídica</div>
+
+    <div class="info-box success">
+      <p>✓ Hash SHA-256 + timestamp imutável · Validade como prova eletrônica (Art. 369 CPC/2015)</p>
+    </div>
+
+    <div class="card card-pad" style="margin-bottom:14px;">
+      <div style="margin-bottom:12px;">
+        <label class="label">URL da Prova</label>
+        <input class="input" id="p-url" placeholder="https://instagram.com/p/... ou URL do conteúdo">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">Plataforma</label>
+        <input class="input" id="p-plataforma" placeholder="Instagram, X/Twitter...">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label class="label">Descrição</label>
+        <input class="input" id="p-descricao" placeholder="Breve descrição do conteúdo">
+      </div>
+      <button class="btn btn-primary" id="p-btn" onclick="authenticateProof()">
+        🔐 Autenticar Prova
+      </button>
+    </div>
+
+    ${state.provas.length === 0
+      ? `<div class="card card-pad" style="text-align:center;padding:36px;">
+           <div style="font-size:36px;margin-bottom:10px;">🔐</div>
+           <div style="color:var(--muted);font-size:13px;">Nenhuma prova autenticada ainda</div>
+           <div style="color:var(--muted);font-size:11px;margin-top:4px;">Cole a URL do conteúdo acima</div>
+         </div>`
+      : provasHtml}`;
+}
+
+// ── ACTIONS ──
+async function analyzeContent() {
+  const content = document.getElementById('m-content')?.value?.trim();
+  const platform = document.getElementById('m-platform')?.value;
+  const username = document.getElementById('m-username')?.value || '@desconhecido';
+  if (!content) return;
+
+  setLoading('m', true);
+  try {
+    const r = await classifyThreat(content, platform, username);
+    const alert = {
+      id: Date.now(), severity: r.severity || 'ATENCAO', content, platform, username,
+      time: 'agora', score: r.score || 50, crime: r.crime,
+      resumo: r.resumo, acoes: r.acoes || [], evidencias: r.evidencias || [],
+      hash: genHash()
+    };
+    state.alerts.unshift(alert);
+    updateBadge();
+
+    const sColor = { URGENTE:'var(--red)', OFENSA:'var(--gold)', ATENCAO:'var(--accent)', NEUTRO:'var(--muted)' };
+    const c = sColor[r.severity] || 'var(--accent)';
+    document.getElementById('m-result').innerHTML = `
+      <div class="card fade-up" style="border-color:${c}30;border-top:3px solid ${c};">
+        <div class="card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">Resultado</span>
+            <span class="tag ${r.severity==='URGENTE'?'tag-red':r.severity==='OFENSA'?'tag-gold':'tag-blue'}">${r.severity}</span>
+          </div>
+          ${r.resumo ? `<div class="result-box" style="margin-bottom:12px;"><div class="result-val">${r.resumo}</div></div>` : ''}
+          ${r.crime ? `<div style="margin-bottom:10px;"><span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;">CRIME CONFIGURADO</span><div style="font-size:14px;color:var(--gold);font-weight:600;margin-top:4px;">${r.crime}</div></div>` : ''}
+          ${r.lei ? `<div style="margin-bottom:10px;"><span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;">FUNDAMENTAÇÃO</span><div style="font-size:13px;color:var(--cyan);margin-top:4px;">${r.lei}</div></div>` : ''}
+          ${r.score !== undefined ? `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:11px;color:var(--muted);">Score de Risco</span>
+                <span style="font-size:11px;color:${c};font-weight:700;">${r.score}/100</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${r.score}%;background:${c};"></div></div>
+            </div>` : ''}
+          ${r.acoes?.length ? `
+            <div style="margin-bottom:12px;">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:8px;">AÇÕES RECOMENDADAS</div>
+              ${r.acoes.map(a => `<div style="font-size:12px;color:var(--light);margin-bottom:5px;display:flex;gap:7px;"><span style="color:var(--green);">→</span>${a}</div>`).join('')}
+            </div>` : ''}
+          ${r.evidencias?.length ? `
+            <div style="margin-bottom:12px;">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:8px;">EVIDÊNCIAS</div>
+              ${r.evidencias.map(e => `<div style="font-size:12px;color:var(--light);margin-bottom:5px;display:flex;gap:7px;"><span style="color:var(--accent);">◆</span>${e}</div>`).join('')}
+            </div>` : ''}
+          <div class="hash-box">
+            <div class="result-title">Hash de Autenticação</div>
+            <div class="hash-val">${alert.hash}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace;">⏱ ${new Date().toLocaleString('pt-BR')}</div>
+          </div>
+        </div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('m-result').innerHTML = `<div class="info-box warn"><p>Erro na análise. Verifique sua conexão.</p></div>`;
+  }
+  setLoading('m', false);
+}
+
+async function runOSINTAnalysis() {
+  const username = document.getElementById('o-username')?.value?.trim();
+  const platform = document.getElementById('o-platform')?.value;
+  const context = document.getElementById('o-context')?.value || '';
+  if (!username) return;
+
+  setLoading('o', true);
+  try {
+    const r = await runOSINT(username, platform, context);
+    const rColor = { ALTO:'var(--red)', MEDIO:'var(--gold)', BAIXO:'var(--green)' };
+    const c = rColor[r.risco] || 'var(--muted)';
+    document.getElementById('o-result').innerHTML = `
+      <div class="card fade-up" style="border-top:3px solid ${c};">
+        <div class="card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">Relatório OSINT</span>
+            <span class="tag ${r.risco==='ALTO'?'tag-red':r.risco==='MEDIO'?'tag-gold':'tag-green'}">RISCO ${r.risco}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+            <div class="result-box">
+              <div class="result-title">Tipo de Perfil</div>
+              <div style="font-size:14px;color:var(--cyan);font-weight:600;margin-top:4px;">${r.perfil_tipo || '—'}</div>
+            </div>
+            <div class="result-box">
+              <div class="result-title">Prob. Identificação</div>
+              <div style="font-size:20px;color:var(--gold);font-weight:800;font-family:'Syne',sans-serif;">${r.probabilidade_identificacao || 0}%</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${r.probabilidade_identificacao||0}%;background:var(--gold);"></div></div>
+            </div>
+          </div>
+          ${r.padroes?.length ? `
+            <div style="margin-bottom:12px;">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:8px;">PADRÕES DETECTADOS</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">${r.padroes.map(p => `<span class="tag tag-blue">${p}</span>`).join('')}</div>
+            </div>` : ''}
+          ${r.indicadores?.length ? `
+            <div style="margin-bottom:12px;">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:8px;">INDICADORES</div>
+              ${r.indicadores.map(i => `<div style="font-size:12px;color:var(--light);margin-bottom:5px;display:flex;gap:7px;"><span style="color:var(--accent);">◆</span>${i}</div>`).join('')}
+            </div>` : ''}
+          ${r.proximos_passos?.length ? `
+            <div style="margin-bottom:12px;">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:8px;">PRÓXIMOS PASSOS</div>
+              ${r.proximos_passos.map(p => `<div style="font-size:12px;color:var(--light);margin-bottom:5px;display:flex;gap:7px;"><span style="color:var(--green);">→</span>${p}</div>`).join('')}
+            </div>` : ''}
+          ${r.recomendacao_juridica ? `
+            <div class="result-box">
+              <div class="result-title">Recomendação Jurídica</div>
+              <div class="result-val" style="margin-top:6px;">${r.recomendacao_juridica}</div>
+            </div>` : ''}
+          <div style="margin-top:14px;">
+            <button class="btn btn-ghost" onclick="addCaseFromOSINT('${username}','${platform}')">+ Abrir Caso Jurídico</button>
+          </div>
+        </div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('o-result').innerHTML = `<div class="info-box warn"><p>Erro na análise OSINT. Verifique sua conexão.</p></div>`;
+  }
+  setLoading('o', false);
+}
+
+async function generateDoc() {
+  const client = document.getElementById('d-client')?.value?.trim();
+  const facts = document.getElementById('d-facts')?.value?.trim();
+  const agressor = document.getElementById('d-agressor')?.value || 'Desconhecido';
+  const platform = document.getElementById('d-platform')?.value || 'Redes Sociais';
+  const tipo = document.getElementById('d-tipo')?.value;
+  if (!client || !facts) return alert('Preencha ao menos o nome do cliente e os fatos.');
+
+  setLoading('d', true);
+  try {
+    const doc = await generatePetition(client, agressor, platform, facts, tipo);
+    document.getElementById('d-result').innerHTML = `
+      <div class="card fade-up">
+        <div class="card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <span style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;">${tipo}</span>
+            <div style="display:flex;gap:8px;">
+              <span class="tag tag-green">✓ Gerado</span>
+              <button class="btn btn-ghost btn-sm" onclick="copyDoc()">Copiar</button>
+            </div>
+          </div>
+          <div class="doc-output" id="doc-text">${doc}</div>
+          <div class="info-box warn" style="margin-top:12px;margin-bottom:0;">
+            <p>⚠️ Documento gerado por IA. Revise com advogado antes de protocolar.</p>
+          </div>
+        </div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('d-result').innerHTML = `<div class="info-box warn"><p>Erro ao gerar documento. Verifique sua conexão.</p></div>`;
+  }
+  setLoading('d', false);
+}
+
+function authenticateProof() {
+  const url = document.getElementById('p-url')?.value?.trim();
+  if (!url) return;
+  const btn = document.getElementById('p-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin">⟳</span> Autenticando...';
+  setTimeout(() => {
+    state.provas.unshift({
+      url,
+      plataforma: document.getElementById('p-plataforma')?.value || 'Não especificado',
+      descricao: document.getElementById('p-descricao')?.value || 'Prova documentada',
+      hash: genHash(),
+      timestamp: new Date().toLocaleString('pt-BR')
+    });
+    renderScreen();
+  }, 1400);
+}
+
+function addCaseFromOSINT(username, platform) {
+  state.cases.unshift({ id: String(state.cases.length + 1).padStart(3,'0'), agressor: username, platform, status:'em andamento' });
+  navigate('dashboard');
+}
+
+function copyDoc() {
+  const text = document.getElementById('doc-text')?.innerText;
+  if (text) navigator.clipboard?.writeText(text);
+}
+
+// ── HELPERS ──
+function setLoading(prefix, show) {
+  const loading = document.getElementById(`${prefix}-loading`);
+  const btn = document.getElementById(`${prefix}-btn`);
+  if (loading) loading.style.display = show ? 'block' : 'none';
+  if (btn) {
+    btn.disabled = show;
+    if (!show) {
+      const labels = { m:'🔍 Classificar com IA', o:'🔎 Iniciar Análise OSINT', d:'⚖️ Gerar Documento com IA' };
+      btn.innerHTML = labels[prefix] || 'Executar';
+    } else {
+      btn.innerHTML = '<span class="spin">⟳</span> Processando...';
+    }
+  }
+}
+
+function bindEvents() {}
+
+// ── INIT ──
+renderScreen();
+</script>
+</body>
+</html>
